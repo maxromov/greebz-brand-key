@@ -41,6 +41,7 @@
   text-decoration: none;
   cursor: pointer;
 }
+.gz-split > span { box-sizing: border-box; }
 .gz-split > span:first-child {
   display: grid;
   align-items: center;
@@ -86,9 +87,10 @@
 .gz-split--solid:hover > span:first-child,
 .gz-split--solid:hover > span:last-child { border-color: transparent; background: var(--gz-surface-3); color: inherit; }
 
-/* На всю ширину блока: підпис тягнеться, квадрат лишається квадратом. */
+/* На всю ширину блока: підпис тягнеться, квадрат лишається квадратом. Це дія оформлення
+   чи відправки під палець, тому на телефоні кнопка не меншає. */
 .gz-split--block { display: flex; width: 100%; }
-.gz-split--block > span:first-child { flex: 1; justify-items: center; text-align: center; }
+.gz-split--block > span:first-child { flex: 1; min-width: 0; padding: 10px; justify-items: center; text-align: center; }
 
 .gz-split:disabled,
 .gz-split[aria-disabled="true"] { opacity: .5; pointer-events: none; }
@@ -97,6 +99,9 @@
   .gz-split { font-size: 14px; }
   .gz-split > span:first-child { min-height: 48px; padding-inline: 18px; }
   .gz-split > span:last-child { width: 48px; }
+  .gz-split--block { font-size: 16px; }
+  .gz-split--block > span:first-child { min-height: 52px; padding-inline: 10px; }
+  .gz-split--block > span:last-child { width: 52px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .gz-split > span:last-child > svg { transition: none; }
@@ -548,9 +553,10 @@ textarea.gz-input {
   outline: 2px solid var(--gz-tan);
   outline-offset: 3px;
 }
-/* На тані й світлій плиті танового обведення не видно: воно темне. */
-:where(.gz-split--dark, .gz-split--solid, .gz-button--dark, .gz-link--on-accent, .gz-nav-link--on-accent, .gz-social--on-accent,
-       .gz-check--on-accent input):focus-visible,
+/* На тані й світлій плиті танового обведення не видно: воно темне. Тут :is, а не :where:
+   правило має пересилити базове обведення сайту, яке теж пишуть через :where. */
+:is(.gz-split--dark, .gz-split--solid, .gz-button--dark, .gz-link--on-accent, .gz-nav-link--on-accent, .gz-social--on-accent,
+    .gz-check--on-accent input):focus-visible,
 .gz-input--on-accent:focus-visible { outline-color: var(--gz-sys-1000); }
 
 /* Компонент на посиланні не підкреслюється, навіть якщо reset сайту підкреслює a:hover. */

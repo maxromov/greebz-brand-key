@@ -30,7 +30,7 @@ Figma дає веб-шар. Де вони розходяться, рішення
 ## Як підключити на сайті
 
 ```
-npm i github:maxromov/greebz-brand-key#v1.9.0
+npm i github:maxromov/greebz-brand-key#v1.9.1
 ```
 
 Репозиторій публічний, тому ані токена, ані реєстру не треба: Vercel ставить
@@ -105,7 +105,7 @@ import SplitButton from '@maxromov/greebz-brand-key/astro/SplitButton.astro';
 
 З `href` це посилання, без нього , `<button>`. `variant`: `light` на темному (типово), `dark`
 контурна на тановій або світлій плиті, `tan` танова, `solid` суцільна чорна з тановим підписом
-для відправки форми на тановій плиті; `block` розтягує кнопку на всю ширину. Без Astro та сама
+для відправки форми на тановій плиті; `block` розтягує кнопку на всю ширину, і на телефоні вона не меншає. Без Astro та сама
 розмітка: `<a class="gz-split"><span>Підпис</span><span aria-hidden="true">svg icons/ui/arrow-up.svg</span></a>`.
 
 Поле з підписом, підказкою й помилкою:
