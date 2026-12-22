@@ -1,6 +1,6 @@
 {
   "name": "@maxromov/greebz-brand-key",
-  "version": "1.8.0",
+  "version": "1.9.0",
   "description": "Ключ бренду GREEBZ: вербальне ядро, токени, типографіка, логотип, форми, іконки, патерни, шапка й підвал сайту.",
   "type": "module",
   "license": "UNLICENSED",
@@ -36,7 +36,8 @@
     "./patterns/*": "./patterns/*",
     "./site.css": "./site.css",
     "./astro/Header.astro": "./astro/Header.astro",
-    "./astro/Footer.astro": "./astro/Footer.astro"
+    "./astro/Footer.astro": "./astro/Footer.astro",
+    "./astro/SplitButton.astro": "./astro/SplitButton.astro"
   },
   "keywords": [
     "astro-component"

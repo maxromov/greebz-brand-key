@@ -8,10 +8,10 @@
 | Файл | Що це |
 | --- | --- |
 | `BRAND-KEY.md` | нормативний документ: колір, типографіка, форма, плашки, логотип, тон. Якщо код і цей файл розходяться, правий цей файл |
-| `tokens.css` | машинні значення: змінні `--gz-*` і утиліти `.gz-h1`–`.gz-h5`, `.gz-label`, `.gz-container`, `.gz-chip`, `.gz-pill` |
-| `components.css` | компоненти, зняті з Figma: кнопки, поля з підписом, список, прапорець, вкладки, пагінація, посилання, соцмережі. Підключається окремо |
+| `tokens.css` | машинні значення: змінні `--gz-*` і утиліти `.gz-h1`–`.gz-h5`, `.gz-accent` (танова фраза в заголовку), `.gz-label`, `.gz-container`, `.gz-chip`, `.gz-pill` |
+| `components.css` | компоненти, зняті з Figma: головна кнопка, кнопки, поля з підписом, список, прапорець, вкладки, пагінація, посилання, соцмережі. Підключається окремо |
 | `site.css` | шапка й підвал сайту: одні на всі сайти GREEBZ. Підключається після `components.css` |
-| `astro/Header.astro`, `astro/Footer.astro` | розмітка шапки й підвалу для сайтів на Astro (див. «Шапка й підвал») |
+| `astro/Header.astro`, `astro/Footer.astro`, `astro/SplitButton.astro` | розмітка шапки, підвалу й головної кнопки для сайтів на Astro (див. «Шапка й підвал» і «Компоненти») |
 | `fonts.css` | `@font-face` для Onest і Martian Mono |
 | `fonts/*.woff2` | самі шрифти, канонічні копії |
 | `logo/logo.svg`, `logo/mark.svg` | логотип і знак |
@@ -30,7 +30,7 @@ Figma дає веб-шар. Де вони розходяться, рішення
 ## Як підключити на сайті
 
 ```
-npm i github:maxromov/greebz-brand-key#v1.8.0
+npm i github:maxromov/greebz-brand-key#v1.9.0
 ```
 
 Репозиторій публічний, тому ані токена, ані реєстру не треба: Vercel ставить
@@ -73,7 +73,8 @@ npm i github:maxromov/greebz-brand-key#v1.8.0
 
 | Клас | Що це | Модифікатори |
 | --- | --- | --- |
-| `.gz-button` | кнопка 45px | `--fill`, `--stroke`, `--dark`, `--sm` (40px) |
+| `.gz-split` | головна кнопка («Main Button»): підпис у рамці й квадрат зі стрілкою, 52px, до 767px 48px | `--dark`, `--tan`, `--solid`, `--block` |
+| `.gz-button` | другорядна кнопка («Button secondary»), 45px | `--fill`, `--stroke`, `--dark`, `--sm` (40px) |
 | `.gz-icon-btn` | квадратна кнопка з іконкою, 56px | `--stroke`, `--md` (40), `--sm` (32) |
 | `.gz-control` | контурна керівна кнопка, 51px | `--md` (40) |
 | `.gz-qty` | лічильник кількості, 28px | , |
@@ -90,6 +91,22 @@ npm i github:maxromov/greebz-brand-key#v1.8.0
 Стани вимкнення читаються з `disabled` або `aria-disabled="true"`, активний
 пункт , з `aria-current` чи `aria-selected`, помилка поля , з `aria-invalid="true"`.
 Фокус обведено таном, на тані й світлій плиті , темним.
+
+Головна кнопка , одна на екран: перехід, оформлення, відправка форми. `.gz-button` стоїть
+поруч як друга за вагою і всередині блоків.
+
+```astro
+---
+import SplitButton from '@maxromov/greebz-brand-key/astro/SplitButton.astro';
+---
+<SplitButton href="/products" label="Обрати екстракт" />
+<SplitButton type="submit" variant="solid" block label="Надіслати заявку" />
+```
+
+З `href` це посилання, без нього , `<button>`. `variant`: `light` на темному (типово), `dark`
+контурна на тановій або світлій плиті, `tan` танова, `solid` суцільна чорна з тановим підписом
+для відправки форми на тановій плиті; `block` розтягує кнопку на всю ширину. Без Astro та сама
+розмітка: `<a class="gz-split"><span>Підпис</span><span aria-hidden="true">svg icons/ui/arrow-up.svg</span></a>`.
 
 Поле з підписом, підказкою й помилкою:
 
@@ -170,7 +187,7 @@ const path = Astro.url.pathname.replace(/\/$/, '') || '/';
 кнопка 44px: пошук, закриття), `.gz-header__contact` (кнопка зв’язку, видна лише в
 рядку десктопа), `.gz-header__action` (головна дія, чорна).
 
-**Підвал.** Танова плита. Обов’язкові лише `home` і `copyright`; решта з’являється,
+**Підвал.** Танова плита в колонці контейнера: ширша за 1320px не буває. Обов’язкові лише `home` і `copyright`; решта з’являється,
 коли передано: `groups` (групи посилань, колонок на десктопі стільки, скільки груп),
 `tagline` (рядок під логотипом), `contacts`, `social`, `seller` (продавець поруч із
 копірайтом), `links` (нижній рядок), `legal` (`{ lead?, text? }`, приписка). Слот

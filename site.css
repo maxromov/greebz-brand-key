@@ -6,7 +6,7 @@
    без Astro, якщо повторити ту саму розмітку.
 
    Знято з Figma LOM4YCIo8Ke2eyd4fB1TaH: шапка екранів 1440 і 375, мобільне
-   меню 1570:19512, підвал 890:7953.
+   меню 1570:19512, підвал 890:7953 (1440) і 1580:21861 (375).
 
    Підключається після tokens.css і components.css (кнопки соцмереж у підвалі,
    .gz-social, живуть там). Від reset сайту не залежить: списки, абзаци,
@@ -234,12 +234,14 @@
 .gz-footer *::before,
 .gz-footer *::after { box-sizing: border-box; }
 
+/* Плита стоїть у колонці контейнера, як шапка й решта сторінки: ширша за 1320px не буває. */
 .gz-footer {
-  margin: 120px var(--gz-gutter) 24px;
+  width: min(calc(100% - 2 * var(--gz-gutter)), calc(var(--gz-container) - 2 * var(--gz-gutter)));
+  margin: 120px auto 24px;
   padding: 56px 0 32px;
   background: var(--gz-tan);
   color: var(--gz-black);
-  border-radius: 24px;
+  border-radius: var(--gz-radius-2xl);
   font: 400 16px/var(--gz-leading-body) var(--gz-font-sans);
 }
 .gz-footer .gz-container { padding-inline: 40px; }
@@ -333,7 +335,7 @@
 }
 
 @media (max-width: 767px) {
-  .gz-footer { margin: 64px var(--gz-gutter) 24px; padding-block: 32px 24px; }
+  .gz-footer { margin: 64px auto 24px; padding-block: 32px 24px; border-radius: var(--gz-radius-md); }
   .gz-footer .gz-container { padding-inline: 24px; }
   .gz-footer__groups { grid-template-columns: minmax(0, 1fr); gap: 24px; }
   .gz-footer__title { margin-bottom: 4px; }
@@ -342,6 +344,8 @@
   .gz-footer__group li:last-child:nth-child(odd) { grid-column: 1 / -1; }
   .gz-footer__group a { display: flex; min-height: 40px; align-items: center; line-height: 1.35; }
   .gz-footer__mark { justify-items: center; text-align: center; margin-top: 32px; }
+  /* Кожен рядок контактів по центру, як у макеті, а не лише перенесена адреса. */
+  .gz-footer__address { justify-items: center; }
   .gz-footer__brand { justify-items: center; }
   .gz-footer__wordmark { width: 100%; }
   .gz-footer__bottom { grid-template-columns: 1fr; justify-items: center; text-align: center; gap: 12px; }

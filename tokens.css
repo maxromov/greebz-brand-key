@@ -46,7 +46,7 @@
   --gz-border-tan:       rgba(227, 193, 149, 0.45); /* accent frame       */
 
   /* ---- Semantic text --------------------------------------------------- */
-  --gz-text-heading:     var(--gz-tan);   /* H1 / display                  */
+  --gz-text-heading:     var(--gz-tan);   /* тановий акцент у заголовку    */
   --gz-text-primary:     var(--gz-white); /* H2, H3, key figures           */
   --gz-text-body:        var(--gz-gray);  /* body copy on black            */
   --gz-text-muted:       #9A9A9A;         /* floor — do not go dimmer      */
@@ -165,8 +165,10 @@
    Type utilities
    ========================================================================== */
 
+/* H1 у вебі білий, таном набрано одну ключову фразу в ньому (.gz-accent).
+   Суцільно тановий заголовок лишається друку й статичним макетам без кнопок. */
 .gz-h1 {
-  color: var(--gz-text-heading);
+  color: var(--gz-text-primary);
   font-size: var(--gz-text-h1);
   font-weight: var(--gz-weight-bold);
   letter-spacing: var(--gz-tracking-heading);
@@ -188,6 +190,9 @@
   line-height: 1.25;
   letter-spacing: -0.01em;
 }
+
+/* Тановий акцент у заголовку: одна фраза на заголовок. */
+.gz-accent { color: var(--gz-text-heading); }
 
 .gz-h4 {
   color: var(--gz-text-primary);

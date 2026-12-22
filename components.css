@@ -11,7 +11,8 @@
       вони зникають при округленні. Рамка поля в спокої в макеті 0.5px
       #C6C6C6; тут це 1px --gz-border-strong, щоб лінія не важчала вдвічі.
    2. Мобільні варіанти зроблено модифікаторами (--sm), а не медіазапитами:
-      дизайн-система не нав’язує сайту його брейкпоінти.
+      дизайн-система не нав’язує сайту його брейкпоінти. Виняток — головна
+      кнопка .gz-split: до 767px вона меншає сама, як «Main Button» у макеті.
    3. Підпис поля стоїть над полем і видно його завжди. У макеті він лежить
       у полі й виїжджає на рамку, коли поле активне.
 
@@ -19,7 +20,91 @@
    Наближення .gz-chip і .gz-pill лишаються в tokens.css.
    ========================================================================== */
 
+/* ---- Головна кнопка (Figma «Main Button») -------------------------------- */
+
+/* <a class="gz-split" href="…"><span>Підпис</span><span aria-hidden="true"><svg…/></span></a>
+   Підпис у рамці й квадрат зі стрілкою icons/ui/arrow-up.svg. Це головна дія
+   екрана: перехід, оформлення, відправка форми. Працює і на <button>.
+   При наведенні рамка заливається, стрілка повертається з ↗ у →. */
+.gz-split {
+  display: inline-flex;
+  align-items: stretch;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--gz-white);
+  font-family: var(--gz-font-sans);
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.3;
+  text-decoration: none;
+  cursor: pointer;
+}
+.gz-split > span:first-child {
+  display: grid;
+  align-items: center;
+  min-height: 52px;
+  padding: 12px 24px;
+  border: 1px solid currentColor;
+  border-radius: var(--gz-radius-sm);
+}
+.gz-split > span:last-child {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 52px;
+  border-radius: var(--gz-radius-sm);
+  background: var(--gz-white);
+  color: var(--gz-black);
+}
+.gz-split > span:last-child > svg {
+  display: block;
+  width: 22px;
+  height: 22px;
+  transition: transform var(--gz-duration-2);
+}
+.gz-split:hover { text-decoration: none; }
+.gz-split:hover > span:last-child > svg { transform: rotate(45deg); }
+.gz-split:hover > span:first-child { background: var(--gz-white); color: var(--gz-black); }
+
+/* На тановій або світлій плиті. */
+.gz-split--dark { color: var(--gz-black); }
+.gz-split--dark > span:last-child { background: var(--gz-black); color: var(--gz-white); }
+.gz-split--dark:hover > span:first-child { background: var(--gz-black); color: var(--gz-white); border-color: var(--gz-black); }
+
+/* Танова: коли поруч уже є біла головна кнопка або дія другорядна на екрані. */
+.gz-split--tan { color: var(--gz-tan); }
+.gz-split--tan > span:last-child { background: var(--gz-tan); color: var(--gz-black); }
+.gz-split--tan:hover > span:first-child { background: var(--gz-tan); color: var(--gz-black); border-color: var(--gz-tan); }
+
+/* Суцільна чорна з тановим підписом: відправка форми й оформлення на тановій плиті. */
+.gz-split--solid { color: var(--gz-tan); }
+.gz-split--solid > span:first-child { border-color: transparent; background: var(--gz-black); }
+.gz-split--solid > span:last-child { background: var(--gz-black); color: inherit; }
+.gz-split--solid:hover { color: var(--gz-white); }
+.gz-split--solid:hover > span:first-child,
+.gz-split--solid:hover > span:last-child { border-color: transparent; background: var(--gz-surface-3); color: inherit; }
+
+/* На всю ширину блока: підпис тягнеться, квадрат лишається квадратом. */
+.gz-split--block { display: flex; width: 100%; }
+.gz-split--block > span:first-child { flex: 1; justify-items: center; text-align: center; }
+
+.gz-split:disabled,
+.gz-split[aria-disabled="true"] { opacity: .5; pointer-events: none; }
+
+@media (max-width: 767px) {
+  .gz-split { font-size: 14px; }
+  .gz-split > span:first-child { min-height: 48px; padding-inline: 18px; }
+  .gz-split > span:last-child { width: 48px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gz-split > span:last-child > svg { transition: none; }
+}
+
 /* ---- Кнопка (Figma «Button secondary») ---------------------------------- */
+
+/* Другорядна дія поруч із головною .gz-split і дії всередині блоків. */
 
 .gz-button {
   display: inline-flex;
@@ -275,6 +360,7 @@ textarea.gz-input {
 .gz-input--on-accent {
   border-color: var(--gz-sys-800);
   color: var(--gz-sys-1000);
+  color-scheme: light; /* системні частини поля (стрілки числа, список) світлі, як плита */
 }
 .gz-input--on-accent::placeholder { color: var(--gz-sys-800); }
 .gz-input--on-accent:hover,
@@ -383,7 +469,8 @@ textarea.gz-input {
 .gz-check a { color: var(--gz-white); text-decoration: underline; text-underline-offset: 3px; }
 .gz-check .gz-input-error { grid-column: 2; }
 .gz-check--on-accent { color: var(--gz-on-accent-text); }
-.gz-check--on-accent input { accent-color: var(--gz-sys-1000); }
+/* color-scheme: light — інакше під темною темою порожня галочка малюється темним квадратом і читається як відмічена. */
+.gz-check--on-accent input { accent-color: var(--gz-sys-1000); color-scheme: light; }
 .gz-check--on-accent a { color: var(--gz-sys-1000); }
 
 /* ---- Посилання (Figma «Link», «Nav Link») ------------------------------- */
@@ -456,13 +543,13 @@ textarea.gz-input {
 
 /* ---- Доступність --------------------------------------------------------- */
 
-:where(.gz-button, .gz-icon-btn, .gz-control, .gz-qty, .gz-tab, .gz-page,
+:where(.gz-split, .gz-button, .gz-icon-btn, .gz-control, .gz-qty, .gz-tab, .gz-page,
        .gz-link, .gz-nav-link, .gz-social):focus-visible {
   outline: 2px solid var(--gz-tan);
   outline-offset: 3px;
 }
 /* На тані й світлій плиті танового обведення не видно: воно темне. */
-:where(.gz-button--dark, .gz-link--on-accent, .gz-nav-link--on-accent, .gz-social--on-accent,
+:where(.gz-split--dark, .gz-split--solid, .gz-button--dark, .gz-link--on-accent, .gz-nav-link--on-accent, .gz-social--on-accent,
        .gz-check--on-accent input):focus-visible,
 .gz-input--on-accent:focus-visible { outline-color: var(--gz-sys-1000); }
 

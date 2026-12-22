@@ -1,0 +1,28 @@
+---
+/**
+ * Головна кнопка GREEBZ (Figma «Main Button»): підпис у рамці й квадрат зі стрілкою.
+ * Стилі — .gz-split у components.css пакета.
+ *
+ * З `href` це посилання, без нього — <button> (type="button" або "submit").
+ * variant: light — на темному (типово), dark — контурна на тановій або світлій плиті, tan — танова,
+ * solid — суцільна чорна з тановим підписом (відправка форми на тановій плиті). block — на всю ширину.
+ * Решта атрибутів (data-*, aria-*, disabled, form) передаються елементу.
+ */
+import arrow from '../icons/ui/arrow-up.svg?raw';
+
+interface Props {
+  label: string;
+  href?: string;
+  variant?: 'light' | 'dark' | 'tan' | 'solid';
+  block?: boolean;
+  type?: 'button' | 'submit';
+  class?: string;
+  [attr: string]: unknown;
+}
+
+const { label, href, variant = 'light', block = false, type = 'button', class: cls, ...rest } = Astro.props;
+const classes = ['gz-split', { 'gz-split--dark': variant === 'dark', 'gz-split--tan': variant === 'tan', 'gz-split--solid': variant === 'solid', 'gz-split--block': block }, cls];
+---
+{href
+  ? <a href={href} class:list={classes} {...rest}><span>{label}</span><span aria-hidden="true" set:html={arrow} /></a>
+  : <button type={type} class:list={classes} {...rest}><span>{label}</span><span aria-hidden="true" set:html={arrow} /></button>}
