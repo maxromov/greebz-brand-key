@@ -346,6 +346,8 @@
   .gz-footer__mark { justify-items: center; text-align: center; margin-top: 32px; }
   /* Кожен рядок контактів по центру, як у макеті, а не лише перенесена адреса. */
   .gz-footer__address { justify-items: center; }
+  /* Адреса без іконки, як у макеті: довга, вона переноситься, і дім відривався від тексту до краю плити. */
+  .gz-footer__address > span > .gz-icon { display: none; }
   .gz-footer__brand { justify-items: center; }
   .gz-footer__wordmark { width: 100%; }
   .gz-footer__bottom { grid-template-columns: 1fr; justify-items: center; text-align: center; gap: 12px; }

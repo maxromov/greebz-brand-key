@@ -30,7 +30,7 @@ Figma дає веб-шар. Де вони розходяться, рішення
 ## Як підключити на сайті
 
 ```
-npm i github:maxromov/greebz-brand-key#v1.9.1
+npm i github:maxromov/greebz-brand-key#v1.9.2
 ```
 
 Репозиторій публічний, тому ані токена, ані реєстру не треба: Vercel ставить
