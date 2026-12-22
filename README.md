@@ -30,7 +30,7 @@ Figma дає веб-шар. Де вони розходяться, рішення
 ## Як підключити на сайті
 
 ```
-npm i github:maxromov/greebz-brand-key#v1.9.2
+npm i github:maxromov/greebz-brand-key#v1.9.3
 ```
 
 Репозиторій публічний, тому ані токена, ані реєстру не треба: Vercel ставить
@@ -113,7 +113,7 @@ import SplitButton from '@maxromov/greebz-brand-key/astro/SplitButton.astro';
 ```html
 <div class="gz-field">
   <label class="gz-field__label" for="name">Ім’я<span class="gz-field__opt">необов’язково</span></label>
-  <input class="gz-input" id="name" type="text" placeholder="Іван" aria-describedby="name-err" />
+  <input class="gz-input" id="name" type="text" placeholder=" " aria-describedby="name-err" />
   <span class="gz-field__hint">Як у паспорті</span>
   <span class="gz-input-error" id="name-err"></span>
 </div>
@@ -126,6 +126,8 @@ import SplitButton from '@maxromov/greebz-brand-key/astro/SplitButton.astro';
 На тановій плиті ті самі блоки з модифікаторами `--on-accent`: `gz-field--on-accent`,
 `gz-input--on-accent`, `gz-select--on-accent`, `gz-check--on-accent`, `gz-input-error--on-accent`.
 У полі має бути атрибут `placeholder` (хоча б пробіл): на ньому тримається стан «заповнене».
+Пишемо в ньому лише те, що зробити («Почни вводити назву»). Приклад значення («Іван», «+380 XX…») людина сприймає
+як уже заповнене поле, тому формат пояснюємо під полем, у `.gz-field__hint`.
 Колір під полем для автозаповнення браузера задає `--gz-input-fill`: типово чорна картка,
 на полотні постав `var(--gz-surface-0)`.
 

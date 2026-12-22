@@ -15,6 +15,9 @@
       кнопка .gz-split: до 767px вона меншає сама, як «Main Button» у макеті.
    3. Підпис поля стоїть над полем і видно його завжди. У макеті він лежить
       у полі й виїжджає на рамку, коли поле активне.
+   4. Підказка в полі приглушена (--gz-text-muted, на тані
+      --gz-text-on-accent-muted). У макеті вона #C6C6C6 і читається як уже
+      введений текст (зауваження Максима, 22.12.2026).
 
    Файл незалежний від решти: підключається окремо, нічого не перевизначає.
    Наближення .gz-chip і .gz-pill лишаються в tokens.css.
@@ -332,7 +335,7 @@
   transition: border-color var(--gz-duration-2) var(--gz-ease);
 }
 .gz-input::placeholder {
-  color: var(--gz-sys-300);
+  color: var(--gz-text-muted);
   opacity: 1;
   font-size: 14px;
   line-height: 19px;
@@ -367,7 +370,7 @@ textarea.gz-input {
   color: var(--gz-sys-1000);
   color-scheme: light; /* системні частини поля (стрілки числа, список) світлі, як плита */
 }
-.gz-input--on-accent::placeholder { color: var(--gz-sys-800); }
+.gz-input--on-accent::placeholder { color: var(--gz-text-on-accent-muted); }
 .gz-input--on-accent:hover,
 .gz-input--on-accent:focus,
 .gz-input--on-accent:not(:placeholder-shown):where(:not(select)),
@@ -450,10 +453,10 @@ textarea.gz-input {
   text-overflow: ellipsis;
   cursor: pointer;
 }
-.gz-select > .gz-input:where(:has(option[value=""]:checked)) { color: var(--gz-sys-300); font-size: 14px; }
+.gz-select > .gz-input:where(:has(option[value=""]:checked)) { color: var(--gz-text-muted); font-size: 14px; }
 .gz-select--on-accent { color: var(--gz-sys-800); }
 .gz-select--on-accent:focus-within { color: var(--gz-sys-1000); }
-.gz-select--on-accent > .gz-input:where(:has(option[value=""]:checked)) { color: var(--gz-sys-800); }
+.gz-select--on-accent > .gz-input:where(:has(option[value=""]:checked)) { color: var(--gz-text-on-accent-muted); }
 
 /* ---- Прапорець ----------------------------------------------------------- */
 
