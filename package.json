@@ -1,7 +1,7 @@
 {
   "name": "@maxromov/greebz-brand-key",
-  "version": "1.7.0",
-  "description": "Ключ бренду GREEBZ: вербальне ядро, токени, типографіка, логотип, форми, іконки, патерни.",
+  "version": "1.8.0",
+  "description": "Ключ бренду GREEBZ: вербальне ядро, токени, типографіка, логотип, форми, іконки, патерни, шапка й підвал сайту.",
   "type": "module",
   "license": "UNLICENSED",
   "repository": {
@@ -11,6 +11,7 @@
   "files": [
     "tokens.css",
     "components.css",
+    "site.css",
     "fonts.css",
     "shape.js",
     "shapes.svg",
@@ -18,7 +19,8 @@
     "logo",
     "BRAND-KEY.md",
     "icons",
-    "patterns"
+    "patterns",
+    "astro"
   ],
   "exports": {
     "./tokens.css": "./tokens.css",
@@ -31,6 +33,20 @@
     "./shape.js": "./shape.js",
     "./components.css": "./components.css",
     "./icons/*": "./icons/*",
-    "./patterns/*": "./patterns/*"
+    "./patterns/*": "./patterns/*",
+    "./site.css": "./site.css",
+    "./astro/Header.astro": "./astro/Header.astro",
+    "./astro/Footer.astro": "./astro/Footer.astro"
+  },
+  "keywords": [
+    "astro-component"
+  ],
+  "peerDependencies": {
+    "astro": ">=5"
+  },
+  "peerDependenciesMeta": {
+    "astro": {
+      "optional": true
+    }
   }
 }

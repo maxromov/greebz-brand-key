@@ -1,0 +1,353 @@
+/* ============================================================================
+   GREEBZ — Site frame: шапка й підвал
+
+   Одна шапка й один підвал на всі сайти GREEBZ. Розмітку дають
+   astro/Header.astro і astro/Footer.astro, тут лише стилі; класи працюють і
+   без Astro, якщо повторити ту саму розмітку.
+
+   Знято з Figma LOM4YCIo8Ke2eyd4fB1TaH: шапка екранів 1440 і 375, мобільне
+   меню 1570:19512, підвал 890:7953.
+
+   Підключається після tokens.css і components.css (кнопки соцмереж у підвалі,
+   .gz-social, живуть там). Від reset сайту не залежить: списки, абзаци,
+   посилання й box-sizing шапка й підвал задають собі самі.
+
+   Брейкпоінти: 767/768 (телефон і планшет) та 1200 (меню стає рядком).
+   ========================================================================== */
+
+/* ---- Спільне: іконка й логотип ------------------------------------------ */
+
+/* Вбудований svg з icons/: колір currentColor, розмір через --gz-icon-size. */
+.gz-icon {
+  display: inline-flex;
+  flex: none;
+  width: var(--gz-icon-size, 1.25em);
+  height: var(--gz-icon-size, 1.25em);
+  line-height: 0;
+}
+.gz-icon > svg { display: block; width: 100%; height: 100%; }
+
+/* Вбудований logo/logo.svg: колір currentColor, висота через --gz-logo-h (не менша за 20px). */
+.gz-logo { display: inline-flex; line-height: 0; }
+.gz-logo > svg { display: block; width: auto; height: var(--gz-logo-h, 24px); max-width: none; }
+
+/* ============================================================================
+   Шапка
+   ========================================================================== */
+
+.gz-header,
+.gz-header *,
+.gz-header *::before,
+.gz-header *::after { box-sizing: border-box; }
+
+.gz-header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  padding-block: 24px;
+  background: linear-gradient(var(--gz-surface-0) 55%, transparent);
+  color: var(--gz-black);
+  font: 400 16px/var(--gz-leading-body) var(--gz-font-sans);
+  /* Поля шапки завжди з норми, навіть якщо сторінка змінила --gz-gutter для себе. */
+  --gz-gutter: clamp(16px, 4.166667vw, 60px);
+}
+/* Reset через :where(): слабший за будь-який клас шапки, сильніший за reset сайту. */
+.gz-header :where(ul) { margin: 0; padding: 0; list-style: none; }
+.gz-header a,
+.gz-header a:hover { text-decoration: none; }
+.gz-header :is(a, button, summary):focus-visible { outline: 2px solid var(--gz-black); outline-offset: 2px; }
+
+/* Бічні колонки однакової ширини, інакше логотип зміщується на пів різниці між бургером і кнопками. */
+.gz-header__bar {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  min-height: 64px;
+  padding: 8px;
+  background: var(--gz-white);
+  border-radius: 16px;
+}
+
+/* Квадратна кнопка на білій плашці: бургер, пошук та інші кнопки сайту. */
+.gz-header__icon {
+  display: inline-grid;
+  flex: none;
+  place-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  background: transparent;
+  color: var(--gz-black);
+  border: 1px solid var(--gz-on-accent-line);
+  border-radius: 8px;
+  cursor: pointer;
+}
+.gz-header__icon:hover { background: var(--gz-tan); }
+
+/* Меню на <details>: відкривається й без JS, скрипт його лише закриває. */
+.gz-header__menu { justify-self: start; }
+.gz-header__burger { gap: 6px; list-style: none; }
+.gz-header__burger::-webkit-details-marker { display: none; }
+.gz-header__burger span { width: 22px; height: 1.5px; background: currentColor; transition: transform var(--gz-duration-2); }
+.gz-header__menu[open] .gz-header__burger span:first-child { transform: translateY(3.75px) rotate(45deg); }
+.gz-header__menu[open] .gz-header__burger span:last-child { transform: translateY(-3.75px) rotate(-45deg); }
+
+.gz-header__logo { display: flex; justify-self: center; align-items: center; padding: 6px; color: var(--gz-black); }
+.gz-header__logo .gz-logo { --gz-logo-h: 30px; }
+
+.gz-header__nav {
+  display: none;
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100% + 8px);
+  max-height: calc(100dvh - 112px);
+  overflow-y: auto;
+  padding: 12px;
+  border-radius: 16px;
+  background: var(--gz-white);
+  color: var(--gz-black);
+}
+.gz-header__nav a,
+.gz-header__drop > summary {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 10px 12px;
+  color: var(--gz-black);
+  border-radius: 8px;
+  font-size: 14px;
+  line-height: 1.3;
+}
+.gz-header__nav a:hover,
+.gz-header__drop > summary:hover,
+.gz-header__nav a[aria-current="page"] { background: var(--gz-tan); }
+
+/* Пункт із підменю. */
+.gz-header__drop > summary { list-style: none; cursor: pointer; }
+.gz-header__drop > summary::-webkit-details-marker { display: none; }
+.gz-header__drop[open] > summary .gz-icon { transform: rotate(180deg); }
+.gz-header__drop > ul { padding: 4px 12px 8px; }
+
+/* Останній рядок мобільного меню: контакт з іконкою. */
+.gz-header__nav-contact { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--gz-on-accent-line); }
+
+/* Місце під кнопки сайту праворуч: контакт, пошук, кошик, головна дія. */
+.gz-header__tools { display: flex; align-items: center; justify-self: end; gap: 6px; }
+
+/* Кнопка зв’язку: лише в рядку десктопа, на телефоні її рядок є в меню. */
+.gz-header__contact { display: none; white-space: nowrap; }
+
+/* Головна дія шапки: чорна кнопка заввишки з решту кнопок плашки. */
+.gz-header__action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 0;
+  height: 44px;
+  padding-inline: 16px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--gz-black);
+  color: var(--gz-white);
+  font: inherit;
+  font-size: 14px;
+  font-weight: var(--gz-weight-medium);
+  line-height: 1.3;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background var(--gz-duration-2) var(--gz-ease);
+}
+.gz-header__action:hover { background: var(--gz-surface-3); }
+
+/* Логотип одразу за бургером, коли праворуч стоїть довга кнопка й знак по центру не вміщається. */
+.gz-header--logo-start .gz-header__bar { grid-template-columns: auto auto minmax(0, 1fr); }
+.gz-header--logo-start .gz-header__logo { justify-self: start; }
+
+@media (max-width: 1199px) {
+  .gz-header__menu[open] ~ .gz-header__nav { display: block; }
+}
+
+@media (min-width: 1200px) {
+  .gz-header__bar,
+  .gz-header--logo-start .gz-header__bar { grid-template-columns: auto 1fr auto; padding: 0; gap: 0; background: transparent; }
+  .gz-header__menu,
+  .gz-header__nav-contact { display: none; }
+  .gz-header__logo { height: 64px; padding: 12px 20px; background: var(--gz-white); border-radius: 16px 0 0 16px; }
+  .gz-header__nav {
+    display: flex;
+    position: static;
+    justify-content: center;
+    align-self: stretch;
+    align-items: center;
+    padding: 6px 8px 6px 0;
+    border-radius: 0 16px 16px 0;
+    overflow: visible;
+    max-height: none;
+  }
+  .gz-header__nav > ul { display: flex; align-items: center; gap: 2px; }
+  .gz-header__nav a,
+  .gz-header__drop > summary { padding-inline: 10px; white-space: nowrap; }
+  .gz-header__drop { position: relative; }
+  .gz-header__drop > ul {
+    position: absolute;
+    top: calc(100% + 16px);
+    left: 0;
+    padding: 8px;
+    border-radius: 16px;
+    min-width: 228px;
+    background: var(--gz-white);
+    border: 1px solid var(--gz-on-accent-line);
+  }
+  .gz-header__tools { margin-left: 6px; align-self: stretch; gap: 8px; padding: 10px; background: var(--gz-white); border-radius: 16px; }
+  .gz-header__contact {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 44px;
+    padding-inline: 14px 16px;
+    border-radius: 8px;
+    border: 1px solid var(--gz-on-accent-line);
+    color: var(--gz-black);
+    font-size: 14px;
+  }
+  .gz-header__contact:hover { background: var(--gz-tan); }
+}
+
+@media (max-width: 767px) {
+  .gz-header { padding-block: 12px; --gz-gutter: 12px; }
+  .gz-header__bar { gap: 4px; padding: 6px; min-height: 60px; border-radius: var(--gz-radius-sm); }
+  .gz-header__logo .gz-logo { --gz-logo-h: 25px; }
+  .gz-header__action { padding-inline: 12px; }
+}
+
+/* ============================================================================
+   Підвал
+   ========================================================================== */
+
+.gz-footer,
+.gz-footer *,
+.gz-footer *::before,
+.gz-footer *::after { box-sizing: border-box; }
+
+.gz-footer {
+  margin: 120px var(--gz-gutter) 24px;
+  padding: 56px 0 32px;
+  background: var(--gz-tan);
+  color: var(--gz-black);
+  border-radius: 24px;
+  font: 400 16px/var(--gz-leading-body) var(--gz-font-sans);
+}
+.gz-footer .gz-container { padding-inline: 40px; }
+.gz-footer :where(ul) { margin: 0; padding: 0; list-style: none; }
+.gz-footer :where(p) { margin: 0; }
+.gz-footer a { text-decoration: none; }
+.gz-footer :is(a, button):focus-visible { outline: 2px solid var(--gz-black); outline-offset: 3px; }
+
+/* Групи посилань із заголовками. Кількість колонок на десктопі дорівнює кількості груп. */
+.gz-footer__groups { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 20px; }
+.gz-footer__group { min-width: 0; }
+.gz-footer__group:last-child { grid-column: 1 / -1; }
+.gz-footer__group:last-child ul { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 20px; }
+.gz-footer__group:last-child li:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.gz-footer__title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: var(--gz-space-3);
+  font-size: var(--gz-text-body-lg);
+  font-weight: var(--gz-weight-medium);
+  color: var(--gz-black);
+}
+.gz-footer__title .gz-icon { color: var(--gz-on-accent-text); }
+.gz-footer__group ul { display: grid; gap: var(--gz-space-2); font-size: var(--gz-text-body-sm); }
+.gz-footer__group a { color: var(--gz-black); }
+
+/* Словесний знак ліворуч, контакти праворуч. Без груп посилань блок стоїть першим і лінії над ним немає. */
+.gz-footer__mark {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--gz-space-5);
+  margin-top: var(--gz-space-7);
+  padding-top: var(--gz-space-6);
+  border-top: 1px solid var(--gz-on-accent-line);
+}
+.gz-footer__mark:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
+.gz-footer__brand { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--gz-space-4); min-width: 0; }
+.gz-footer__wordmark { display: block; width: min(100%, 520px); color: var(--gz-black); }
+/* Знак лишається рядковим: під ним стоїть та сама відбивка рядка, що й під текстом контактів. */
+.gz-footer__wordmark .gz-logo { width: 300px; max-width: 100%; }
+.gz-footer__wordmark .gz-logo > svg { width: 100%; max-width: 100%; height: auto; }
+.gz-footer__tagline { max-width: 44ch; font-size: var(--gz-text-body-sm); color: var(--gz-on-accent-text); }
+
+/* Кожен рядок з іконкою: дім перед адресою, літачок і конверт перед контактами. */
+.gz-footer__address { display: grid; gap: 10px; font-style: normal; font-size: var(--gz-text-body-sm); color: var(--gz-on-accent-text); }
+.gz-footer__address > * { display: inline-flex; align-items: center; gap: 8px; }
+.gz-footer__address > * > .gz-icon { color: var(--gz-black); }
+.gz-footer__address > a { color: var(--gz-black); }
+/* Кнопки соцмереж (.gz-social, 45px, крок 10) стоять під контактами. */
+.gz-footer__address > .gz-footer__social { gap: 10px; margin-top: 4px; }
+
+.gz-footer__bottom {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 12px 24px;
+  margin-top: var(--gz-space-6);
+  padding-top: var(--gz-space-5);
+  border-top: 1px solid var(--gz-on-accent-line);
+  font-size: var(--gz-text-body-sm);
+}
+.gz-footer__copy { color: var(--gz-black); }
+/* Продавець одразу за копірайтом через крапку; на телефоні окремим рядком під ним. */
+.gz-footer__seller { color: var(--gz-on-accent-text); }
+.gz-footer__seller::before { content: '·'; margin-inline: 8px; color: var(--gz-on-accent-text); }
+.gz-footer__links { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px 20px; }
+.gz-footer__links a { color: var(--gz-on-accent-text); }
+.gz-footer__links a:hover { color: var(--gz-black); }
+/* Приписка ліворуч, знаки сайту (наприклад, платіжні системи) праворуч; на телефоні вони під припискою. */
+.gz-footer__fine { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 16px 32px; }
+.gz-footer__legal { max-width: 90ch; font-size: 12px; line-height: 1.5; color: var(--gz-on-accent-text); }
+.gz-footer__legal b { font-weight: var(--gz-weight-medium); }
+
+.gz-footer__group a:hover,
+.gz-footer__address > a:hover,
+.gz-footer__links a:hover { text-decoration: underline; text-underline-offset: .18em; }
+
+/* Тач-ціль посилань у групах до 768px включно: не менша за 44px (WCAG 2.5.8). */
+@media (max-width: 768px) {
+  .gz-footer__group a { display: inline-flex; align-items: center; min-height: 44px; }
+}
+
+@media (min-width: 768px) {
+  .gz-footer__groups { grid-template-columns: repeat(var(--gz-footer-cols, 3), minmax(0, 1fr)); gap: 40px 32px; }
+  .gz-footer__group:last-child { grid-column: auto; }
+  .gz-footer__group:last-child ul { grid-template-columns: 1fr; }
+  .gz-footer__group + .gz-footer__group { padding-left: var(--gz-space-5); border-left: 1px solid var(--gz-on-accent-line); }
+  .gz-footer__mark { grid-template-columns: minmax(0, 1fr) auto; align-items: end; }
+  .gz-footer__address { text-align: right; justify-items: end; }
+}
+
+@media (max-width: 767px) {
+  .gz-footer { margin: 64px var(--gz-gutter) 24px; padding-block: 32px 24px; }
+  .gz-footer .gz-container { padding-inline: 24px; }
+  .gz-footer__groups { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .gz-footer__title { margin-bottom: 4px; }
+  .gz-footer__group ul,
+  .gz-footer__group:last-child ul { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0; column-gap: 16px; font-size: 14px; }
+  .gz-footer__group li:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .gz-footer__group a { display: flex; min-height: 40px; align-items: center; line-height: 1.35; }
+  .gz-footer__mark { justify-items: center; text-align: center; margin-top: 32px; }
+  .gz-footer__brand { justify-items: center; }
+  .gz-footer__wordmark { width: 100%; }
+  .gz-footer__bottom { grid-template-columns: 1fr; justify-items: center; text-align: center; gap: 12px; }
+  .gz-footer__seller { display: block; margin-top: 4px; }
+  .gz-footer__seller::before { content: none; }
+  .gz-footer__links { justify-content: center; }
+  .gz-footer__fine { flex-direction: column; }
+  .gz-footer__legal { text-align: center; }
+}

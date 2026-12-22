@@ -1,0 +1,102 @@
+---
+/**
+ * Шапка сайту GREEBZ: біла плашка з логотипом, меню й місцем під кнопки сайту.
+ * Стилі — у site.css пакета (сайт підключає його сам, після tokens.css і components.css).
+ *
+ * Меню на телефоні відкривається через <details>, тож працює й без JS; скрипт лише закриває його
+ * (посилання, Esc, клік повз). Закрити меню ззовні: подія `gz:header-close` на елементі шапки.
+ *
+ * Слот `tools` — кнопки сайту праворуч: класи .gz-header__icon (квадратна кнопка),
+ * .gz-header__contact (кнопка зв’язку, лише в рядку десктопа), .gz-header__action (головна дія).
+ */
+import logo from '../logo/logo.svg?raw';
+import chevron from '../icons/ui/down-arrow.svg?raw';
+
+const icons = import.meta.glob('../icons/ui/*.svg', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
+
+interface NavLink { label: string; href: string }
+/** Пункт меню: посилання або, з `children`, пункт із підменю. */
+interface NavItem { label: string; href?: string; children?: NavLink[] }
+interface Props {
+  nav: NavItem[];
+  /** Поточний шлях без кінцевого слеша: за ним ставиться aria-current. */
+  path: string;
+  /** Посилання логотипа й підпис для скрінрідера. */
+  home: { href?: string; label: string };
+  /** Підписи для скрінрідера: кнопка меню й навігація. */
+  labels: { menu: string; nav: string };
+  /** Останній рядок мобільного меню: контакт з іконкою з icons/ui (telegram, phone, email, viber). */
+  menuContact?: { href: string; label: string; icon?: string; ariaLabel?: string };
+  /** start — логотип одразу за бургером: коли праворуч довга кнопка й знак по центру не вміщається. */
+  logoAlign?: 'center' | 'start';
+  class?: string;
+}
+
+const { nav, path, home, labels, menuContact, logoAlign = 'center', class: cls } = Astro.props;
+const isCurrent = (href: string) => href === path || (href !== '/' && path.startsWith(href + '/'));
+const external = (href: string) => (/^https?:\/\//.test(href) ? { target: '_blank', rel: 'noopener' } : {});
+const icon = (name: string) => {
+  const svg = icons[`../icons/ui/${name}.svg`];
+  if (!svg) throw new Error(`Header: в icons/ui немає «${name}»`);
+  return svg;
+};
+---
+<header class:list={['gz-header', { 'gz-header--logo-start': logoAlign === 'start' }, cls]} data-gz-header>
+  <div class="gz-container">
+    <div class="gz-header__bar">
+      <details class="gz-header__menu" data-gz-menu>
+        <summary class="gz-header__icon gz-header__burger" aria-label={labels.menu}><span></span><span></span></summary>
+      </details>
+      <a class="gz-header__logo" href={home.href ?? '/'} aria-label={home.label}><span class="gz-logo" role="img" aria-label="GREEBZ" set:html={logo} /></a>
+      <nav class="gz-header__nav" aria-label={labels.nav}>
+        <ul>
+          {nav.map((item) => (
+            <li>
+              {item.children ? (
+                <details class="gz-header__drop">
+                  <summary>{item.label}<span class="gz-icon" style="--gz-icon-size:14px" aria-hidden="true" set:html={chevron} /></summary>
+                  <ul>{item.children.map((child) => <li><a href={child.href} aria-current={isCurrent(child.href) ? 'page' : undefined} {...external(child.href)}>{child.label}</a></li>)}</ul>
+                </details>
+              ) : (
+                <a href={item.href} aria-current={item.href && isCurrent(item.href) ? 'page' : undefined} {...external(item.href ?? '')}>{item.label}</a>
+              )}
+            </li>
+          ))}
+          {menuContact && (
+            <li class="gz-header__nav-contact">
+              <a href={menuContact.href} aria-label={menuContact.ariaLabel} {...external(menuContact.href)}>{menuContact.icon && <span class="gz-icon" style="--gz-icon-size:18px" aria-hidden="true" set:html={icon(menuContact.icon)} />}{menuContact.label}</a>
+            </li>
+          )}
+        </ul>
+      </nav>
+      {Astro.slots.has('tools') && <div class="gz-header__tools"><slot name="tools" /></div>}
+    </div>
+  </div>
+</header>
+
+<script>
+  for (const header of document.querySelectorAll('[data-gz-header]')) {
+    const menu = header.querySelector('[data-gz-menu]');
+    const drops = [...header.querySelectorAll('.gz-header__drop')];
+    const close = () => {
+      if (menu) menu.removeAttribute('open');
+      drops.forEach((drop) => drop.removeAttribute('open'));
+    };
+    header.querySelectorAll('a').forEach((a) => a.addEventListener('click', close));
+    header.addEventListener('gz:header-close', close);
+    document.addEventListener('click', (e) => {
+      if (e.target instanceof Node && !header.contains(e.target)) close();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape') return;
+      const drop = drops.find((d) => d.hasAttribute('open'));
+      if (drop) {
+        drop.removeAttribute('open');
+        drop.querySelector('summary')?.focus();
+      } else if (menu?.hasAttribute('open')) {
+        close();
+        menu.querySelector('summary')?.focus();
+      }
+    });
+  }
+</script>

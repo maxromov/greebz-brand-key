@@ -8,8 +8,10 @@
 | Файл | Що це |
 | --- | --- |
 | `BRAND-KEY.md` | нормативний документ: колір, типографіка, форма, плашки, логотип, тон. Якщо код і цей файл розходяться, правий цей файл |
-| `tokens.css` | машинні значення: змінні `--gz-*` і утиліти `.gz-h1`, `.gz-label`, `.gz-container`, `.gz-btn`, `.gz-pill` |
-| `components.css` | компоненти, зняті з Figma: кнопки, поля, вкладки, пагінація, посилання, соцмережі. Підключається окремо |
+| `tokens.css` | машинні значення: змінні `--gz-*` і утиліти `.gz-h1`–`.gz-h5`, `.gz-label`, `.gz-container`, `.gz-chip`, `.gz-pill` |
+| `components.css` | компоненти, зняті з Figma: кнопки, поля з підписом, список, прапорець, вкладки, пагінація, посилання, соцмережі. Підключається окремо |
+| `site.css` | шапка й підвал сайту: одні на всі сайти GREEBZ. Підключається після `components.css` |
+| `astro/Header.astro`, `astro/Footer.astro` | розмітка шапки й підвалу для сайтів на Astro (див. «Шапка й підвал») |
 | `fonts.css` | `@font-face` для Onest і Martian Mono |
 | `fonts/*.woff2` | самі шрифти, канонічні копії |
 | `logo/logo.svg`, `logo/mark.svg` | логотип і знак |
@@ -28,17 +30,19 @@ Figma дає веб-шар. Де вони розходяться, рішення
 ## Як підключити на сайті
 
 ```
-npm i github:maxromov/greebz-brand-key#v1.7.0
+npm i github:maxromov/greebz-brand-key#v1.8.0
 ```
 
 Репозиторій публічний, тому ані токена, ані реєстру не треба: Vercel ставить
 пакет сам. Версію закріплюємо тегом, і правка тут не ламає сайт: він перейде
 на нову версію тоді, коли ви зміните тег у `package.json`.
 
-У головному css сайту:
+У головному css сайту, саме в такому порядку:
 
 ```css
 @import "@maxromov/greebz-brand-key/tokens.css";
+@import "@maxromov/greebz-brand-key/components.css";
+@import "@maxromov/greebz-brand-key/site.css";
 @import "@maxromov/greebz-brand-key/fonts.css";
 ```
 
@@ -50,7 +54,7 @@ npm i github:maxromov/greebz-brand-key#v1.7.0
 ## Що сюди належить, а що ні
 
 Сюди: усе, що однакове для будь-якого сайту GREEBZ. Палітра, шкала, відступи,
-радіуси, кнопки, поля, картки, логотип, форма.
+радіуси, кнопки, поля, картки, логотип, форма, шапка й підвал.
 
 Не сюди: ритм секцій конкретного сайту, його блоки, екрани, контент. Магазин
 і B2B-сайт розкладаються по-різному, і це нормально.
@@ -65,12 +69,7 @@ npm i github:maxromov/greebz-brand-key#v1.7.0
 ## Компоненти
 
 `components.css` підключається окремо від `tokens.css` і нічого в ньому не
-перевизначає:
-
-```css
-@import "@maxromov/greebz-brand-key/tokens.css";
-@import "@maxromov/greebz-brand-key/components.css";
-```
+перевизначає.
 
 | Клас | Що це | Модифікатори |
 | --- | --- | --- |
@@ -80,20 +79,106 @@ npm i github:maxromov/greebz-brand-key#v1.7.0
 | `.gz-qty` | лічильник кількості, 28px | , |
 | `.gz-tab` | вкладка 45px | `--sm` (37), `--active` або `aria-selected` |
 | `.gz-page` | клітинка пагінації, 51px | `--md` (40), `--more` |
-| `.gz-input` | поле й `textarea.gz-input` | `--on-accent` для світлої плити |
-| `.gz-input-error` | текст помилки під полем | `--on-accent` |
+| `.gz-input` | поле, `textarea.gz-input` і `select.gz-input`, 52px | `--on-accent` для світлої плити, `--mono` для чисел |
+| `.gz-input-error` | текст помилки під полем; порожній не займає місця | `--on-accent` |
+| `.gz-field` | обгортка поля: підпис `.gz-field__label` над полем (позначка `.gz-field__opt`), підказка `.gz-field__hint` | `--on-accent` |
+| `.gz-select` | обгортка списку: малює стрілку | `--on-accent` |
+| `.gz-check` | прапорець із текстом і помилкою під ним | `--on-accent` |
 | `.gz-link`, `.gz-nav-link` | посилання й пункт меню | `--on-accent`, `--current` |
 | `.gz-social` | кнопка соцмережі, 45px | `--sm` (32), `--on-accent` |
 
 Стани вимкнення читаються з `disabled` або `aria-disabled="true"`, активний
-пункт , з `aria-current` чи `aria-selected`. Фокус обведено таном на всіх.
+пункт , з `aria-current` чи `aria-selected`, помилка поля , з `aria-invalid="true"`.
+Фокус обведено таном, на тані й світлій плиті , темним.
 
-Дві свідомі відмінності від макета записані в шапці файлу: бордери не тонші
-за 1px, а мобільні розміри зроблено модифікаторами, а не медіазапитами.
+Поле з підписом, підказкою й помилкою:
 
-У `tokens.css` лишаються старіші наближення `.gz-btn`, `.gz-chip`, `.gz-pill`:
-на них стоїть greebz.shop. Вони не конфліктують з новим шаром, але колись
-сайт треба перевести на `.gz-button` і прибрати дублювання.
+```html
+<div class="gz-field">
+  <label class="gz-field__label" for="name">Ім’я<span class="gz-field__opt">необов’язково</span></label>
+  <input class="gz-input" id="name" type="text" placeholder="Іван" aria-describedby="name-err" />
+  <span class="gz-field__hint">Як у паспорті</span>
+  <span class="gz-input-error" id="name-err"></span>
+</div>
+
+<span class="gz-select"><select class="gz-input"><option value="">Оберіть…</option>…</select></span>
+
+<div class="gz-check"><input type="checkbox" id="ok" /><label for="ok">Погоджуюся з <a href="/privacy">політикою</a></label><span class="gz-input-error"></span></div>
+```
+
+На тановій плиті ті самі блоки з модифікаторами `--on-accent`: `gz-field--on-accent`,
+`gz-input--on-accent`, `gz-select--on-accent`, `gz-check--on-accent`, `gz-input-error--on-accent`.
+У полі має бути атрибут `placeholder` (хоча б пробіл): на ньому тримається стан «заповнене».
+Колір під полем для автозаповнення браузера задає `--gz-input-fill`: типово чорна картка,
+на полотні постав `var(--gz-surface-0)`.
+
+Свідомі відмінності від макета записані в шапці файлу: бордери не тонші
+за 1px, мобільні розміри зроблено модифікаторами, а не медіазапитами, підпис
+поля стоїть над полем.
+
+У `tokens.css` лишаються наближення `.gz-chip` і `.gz-pill`.
+
+## Шапка й підвал
+
+Одна шапка й один підвал на всі сайти. Стилі , у `site.css`, розмітка для Astro ,
+у `astro/Header.astro` і `astro/Footer.astro`; сайт передає лише свій вміст.
+Сайт не на Astro бере `site.css` і повторює розмітку з цих двох файлів.
+
+```astro
+---
+import Header from '@maxromov/greebz-brand-key/astro/Header.astro';
+import Footer from '@maxromov/greebz-brand-key/astro/Footer.astro';
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+---
+<Header
+  nav={[{ label: 'Каталог', href: '/products' }, { label: 'Про нас', children: [{ label: 'Хто ми', href: '/about' }] }]}
+  path={path}
+  home={{ label: 'GREEBZ, на головну' }}
+  labels={{ menu: 'Меню', nav: 'Основна навігація' }}
+  menuContact={{ href: 'https://t.me/…', label: 'Зв’язатись з нами', icon: 'telegram' }}
+>
+  <a slot="tools" class="gz-header__action" href="/#brief">Залишити заявку</a>
+</Header>
+
+<Footer
+  home={{ label: 'GREEBZ, на головну' }}
+  groups={[{ title: 'Магазин', links: [{ label: 'Усі екстракти', href: '/products' }] }]}
+  contacts={[{ icon: 'home', text: 'адреса' }, { icon: 'email', text: 'пошта', href: 'mailto:…' }]}
+  social={[{ label: 'Instagram', href: 'https://…', icon: 'instagram' }]}
+  copyright="© 2026 GREEBZ"
+  links={[{ label: 'Політика конфіденційності', href: '/privacy' }]}
+  legal={{ lead: 'Дієтична добавка. Не є лікарським засобом.' }}
+/>
+```
+
+**Шапка.** Біла плашка з логотипом і меню; від 1200px меню стоїть рядком, нижче
+ховається під бургер. Пункт із `children` стає пунктом із підменю. `aria-current`
+ставиться за `path`. Меню на телефоні відкриває `<details>`, тому воно працює й
+без JS; скрипт компонента лише закриває його (посилання, Esc, клік повз).
+Закрити меню зі свого коду: `header.dispatchEvent(new CustomEvent('gz:header-close'))`.
+
+| Проп | Що це |
+| --- | --- |
+| `nav` | пункти меню: `{ label, href }` або `{ label, children: [{ label, href }] }` |
+| `path` | поточний шлях без кінцевого слеша |
+| `home` | `{ href?, label }`: посилання логотипа й підпис для скрінрідера |
+| `labels` | `{ menu, nav }`: підписи кнопки меню й навігації |
+| `menuContact` | останній рядок мобільного меню: `{ href, label, icon?, ariaLabel? }`, `icon` , назва файла з `icons/ui` |
+| `logoAlign` | `start` ставить логотип одразу за бургером: коли праворуч довга кнопка й знак по центру не вміщається |
+
+Слот `tools` , кнопки сайту праворуч. Для них є класи: `.gz-header__icon` (квадратна
+кнопка 44px: пошук, закриття), `.gz-header__contact` (кнопка зв’язку, видна лише в
+рядку десктопа), `.gz-header__action` (головна дія, чорна).
+
+**Підвал.** Танова плита. Обов’язкові лише `home` і `copyright`; решта з’являється,
+коли передано: `groups` (групи посилань, колонок на десктопі стільки, скільки груп),
+`tagline` (рядок під логотипом), `contacts`, `social`, `seller` (продавець поруч із
+копірайтом), `links` (нижній рядок), `legal` (`{ lead?, text? }`, приписка). Слот
+`fine` , знаки сайту праворуч від приписки, наприклад логотипи платіжних систем.
+Зовнішні посилання (`https://…`) відкриваються в новій вкладці.
+
+`.gz-icon` і `.gz-logo` з `site.css` , обгортки для вбудованих svg: розмір іконки
+задає `--gz-icon-size`, висоту логотипа , `--gz-logo-h`.
 
 ## Іконки
 

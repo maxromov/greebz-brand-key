@@ -189,6 +189,20 @@
   letter-spacing: -0.01em;
 }
 
+.gz-h4 {
+  color: var(--gz-text-primary);
+  font-size: var(--gz-text-h4);
+  font-weight: var(--gz-weight-medium);
+  line-height: var(--gz-leading-heading);
+}
+
+.gz-h5 {
+  color: var(--gz-text-primary);
+  font-size: var(--gz-text-h5);
+  font-weight: var(--gz-weight-medium);
+  line-height: var(--gz-leading-h5);
+}
+
 /* Mono label / eyebrow — keep to <=10% of on-screen text. */
 .gz-label {
   font-family: var(--gz-font-mono);

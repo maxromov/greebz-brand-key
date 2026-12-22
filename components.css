@@ -1,20 +1,22 @@
 /* ============================================================================
    GREEBZ — Components
 
-   Знято з Figma LOM4YCIo8Ke2eyd4fB1TaH, секції «Кнопки/посилання» й «Імпути»,
-   22.09.2026. Радіуси тепер через токени: шкалу в tokens.css підтягнуто до
-   макета 22.09, і вигаданих значень у ній більше нема. Дрібні одноразові
-   радіуси мобільних контролів (8, 6, 4) лишились числами, вони в шкалу
-   не входять. Кольори через токени, вони звірені з кадром Colors.
+   Знято з Figma LOM4YCIo8Ke2eyd4fB1TaH, секції «Кнопки/посилання» й «Імпути».
+   Радіуси через токени; дрібні одноразові радіуси мобільних контролів
+   (8, 6, 4) лишились числами, вони в шкалу не входять. Кольори через токени,
+   вони звірені з кадром Colors.
 
-   Дві свідомі відмінності від макета:
+   Свідомі відмінності від макета:
    1. Бордери не тонші за 1px. У Figma трапляються 0.4 і 0.5px: на мобільному
-      вони зникають при округленні.
+      вони зникають при округленні. Рамка поля в спокої в макеті 0.5px
+      #C6C6C6; тут це 1px --gz-border-strong, щоб лінія не важчала вдвічі.
    2. Мобільні варіанти зроблено модифікаторами (--sm), а не медіазапитами:
       дизайн-система не нав’язує сайту його брейкпоінти.
+   3. Підпис поля стоїть над полем і видно його завжди. У макеті він лежить
+      у полі й виїжджає на рамку, коли поле активне.
 
    Файл незалежний від решти: підключається окремо, нічого не перевизначає.
-   Старі наближення .gz-btn / .gz-chip / .gz-pill лишаються в tokens.css.
+   Наближення .gz-chip і .gz-pill лишаються в tokens.css.
    ========================================================================== */
 
 /* ---- Кнопка (Figma «Button secondary») ---------------------------------- */
@@ -229,7 +231,7 @@
   width: 100%;
   min-height: 52px;
   padding: 3px 20px;
-  border: 1px solid var(--gz-sys-300);
+  border: 1px solid var(--gz-border-strong);
   border-radius: var(--gz-radius-sm);
   background: transparent;
   color: var(--gz-white);
@@ -241,14 +243,17 @@
 }
 .gz-input::placeholder {
   color: var(--gz-sys-300);
+  opacity: 1;
   font-size: 14px;
   line-height: 19px;
 }
 /* Стан «заповнене» ловимо через :placeholder-shown, тому в полі має бути
-   атрибут placeholder (хоча б пробіл), інакше селектор спрацює завжди. */
+   атрибут placeholder (хоча б пробіл), інакше селектор спрацює завжди.
+   Список заповнений, коли обрано опцію з непорожнім value. */
 .gz-input:hover,
 .gz-input:focus,
-.gz-input:not(:placeholder-shown) { border-color: var(--gz-white); }
+.gz-input:not(:placeholder-shown):where(:not(select)),
+.gz-input:where(select:not(:has(option[value=""]:checked))) { border-color: var(--gz-white); }
 .gz-input:focus-visible {
   outline: 2px solid var(--gz-tan);
   outline-offset: 2px;
@@ -260,6 +265,12 @@ textarea.gz-input {
   resize: vertical;
 }
 
+/* Поле пошуку: без системної форми й хрестика Safari, вигляд той самий, що в решти полів. */
+.gz-input[type="search"] { -webkit-appearance: none; appearance: none; }
+
+/* Число в полі моношрифтом: калькулятори, кількість, ціна. */
+.gz-input--mono { font-family: var(--gz-font-mono); font-variant-numeric: tabular-nums; }
+
 /* Поле на тановій або світлій плиті. */
 .gz-input--on-accent {
   border-color: var(--gz-sys-800);
@@ -268,10 +279,26 @@ textarea.gz-input {
 .gz-input--on-accent::placeholder { color: var(--gz-sys-800); }
 .gz-input--on-accent:hover,
 .gz-input--on-accent:focus,
-.gz-input--on-accent:not(:placeholder-shown) { border-color: var(--gz-sys-1000); }
+.gz-input--on-accent:not(:placeholder-shown):where(:not(select)),
+.gz-input--on-accent:where(select:not(:has(option[value=""]:checked))) { border-color: var(--gz-sys-1000); }
 
 .gz-input[aria-invalid="true"] { border-color: var(--gz-error-on-dark); }
 .gz-input--on-accent[aria-invalid="true"] { border-color: var(--gz-error); }
+
+/* Автозаповнення браузера: без жовтої підкладки. Колір під полем задає
+   --gz-input-fill: типово чорна картка, на тані тан. */
+.gz-input:-webkit-autofill,
+.gz-input:-webkit-autofill:focus {
+  -webkit-text-fill-color: var(--gz-white);
+  -webkit-box-shadow: 0 0 0 1000px var(--gz-input-fill, var(--gz-surface-1)) inset;
+  caret-color: var(--gz-white);
+}
+.gz-input--on-accent:-webkit-autofill,
+.gz-input--on-accent:-webkit-autofill:focus {
+  -webkit-text-fill-color: var(--gz-sys-1000);
+  -webkit-box-shadow: 0 0 0 1000px var(--gz-input-fill, var(--gz-tan)) inset;
+  caret-color: var(--gz-sys-1000);
+}
 
 .gz-input-error {
   font-family: var(--gz-font-sans);
@@ -281,6 +308,83 @@ textarea.gz-input {
   color: var(--gz-error-on-dark);
 }
 .gz-input-error--on-accent { color: var(--gz-error); }
+.gz-input-error:empty { display: none; }
+
+/* ---- Поле з підписом ----------------------------------------------------- */
+
+/* Обгортка: підпис, поле, під ним підказка й помилка. */
+.gz-field { display: grid; gap: 6px; min-width: 0; }
+.gz-field__label {
+  display: block;
+  margin-bottom: 6px;
+  font-family: var(--gz-font-sans);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: var(--gz-leading-body);
+  color: var(--gz-white);
+}
+/* Позначка «необов’язково» поруч із підписом. */
+.gz-field__opt { margin-left: 8px; font-weight: 400; color: var(--gz-sys-300); }
+.gz-field__hint {
+  font-family: var(--gz-font-sans);
+  font-size: 14px;
+  line-height: 19px;
+  color: var(--gz-sys-300);
+}
+.gz-field--on-accent .gz-field__label { color: var(--gz-sys-1000); }
+.gz-field--on-accent :is(.gz-field__opt, .gz-field__hint) { color: var(--gz-sys-800); }
+
+/* ---- Список (Figma «Dropdown») ------------------------------------------ */
+
+/* <span class="gz-select"><select class="gz-input">…</select></span>
+   Стрілку малює обгортка, без картинок. Перша опція з порожнім value
+   («Оберіть…») працює як плейсхолдер. */
+.gz-select { position: relative; display: block; color: var(--gz-sys-300); }
+.gz-select::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: 27.5px;
+  margin-top: -2.5px;
+  border-left: 4.5px solid transparent;
+  border-right: 4.5px solid transparent;
+  border-top: 5px solid currentColor;
+  pointer-events: none;
+}
+.gz-select:focus-within { color: var(--gz-white); }
+.gz-select > .gz-input {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 54px;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+.gz-select > .gz-input:where(:has(option[value=""]:checked)) { color: var(--gz-sys-300); font-size: 14px; }
+.gz-select--on-accent { color: var(--gz-sys-800); }
+.gz-select--on-accent:focus-within { color: var(--gz-sys-1000); }
+.gz-select--on-accent > .gz-input:where(:has(option[value=""]:checked)) { color: var(--gz-sys-800); }
+
+/* ---- Прапорець ----------------------------------------------------------- */
+
+/* <div class="gz-check"><input type="checkbox" id="…"><label for="…">текст</label>
+   <span class="gz-input-error"></span></div>
+   Галочка системна з акцентом бренда; помилка стає під текстом. */
+.gz-check {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+  font-family: var(--gz-font-sans);
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--gz-text-body);
+}
+.gz-check input { width: 22px; height: 22px; margin: 0; flex: none; accent-color: var(--gz-tan); }
+.gz-check a { color: var(--gz-white); text-decoration: underline; text-underline-offset: 3px; }
+.gz-check .gz-input-error { grid-column: 2; }
+.gz-check--on-accent { color: var(--gz-on-accent-text); }
+.gz-check--on-accent input { accent-color: var(--gz-sys-1000); }
+.gz-check--on-accent a { color: var(--gz-sys-1000); }
 
 /* ---- Посилання (Figma «Link», «Nav Link») ------------------------------- */
 
@@ -357,3 +461,17 @@ textarea.gz-input {
   outline: 2px solid var(--gz-tan);
   outline-offset: 3px;
 }
+/* На тані й світлій плиті танового обведення не видно: воно темне. */
+:where(.gz-button--dark, .gz-link--on-accent, .gz-nav-link--on-accent, .gz-social--on-accent,
+       .gz-check--on-accent input):focus-visible,
+.gz-input--on-accent:focus-visible { outline-color: var(--gz-sys-1000); }
+
+/* Компонент на посиланні не підкреслюється, навіть якщо reset сайту підкреслює a:hover. */
+.gz-button:hover,
+.gz-icon-btn:hover,
+.gz-control:hover,
+.gz-tab:hover,
+.gz-page:hover,
+.gz-link:hover,
+.gz-nav-link:hover,
+.gz-social:hover { text-decoration: none; }

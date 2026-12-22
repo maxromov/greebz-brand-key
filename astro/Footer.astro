@@ -1,0 +1,93 @@
+---
+/**
+ * Підвал сайту GREEBZ: танова плита з групами посилань, словесним знаком, контактами й припискою.
+ * Стилі — у site.css пакета (сайт підключає його сам, після tokens.css і components.css).
+ *
+ * Обов’язкові лише логотип і копірайт; групи посилань, рядок під логотипом, контакти, соцмережі,
+ * продавець, нижні посилання й приписка з’являються, коли їх передано.
+ * Слот `fine` — знаки сайту праворуч від приписки (наприклад, логотипи платіжних систем).
+ */
+import logo from '../logo/logo.svg?raw';
+import chevrons from '../icons/brand/chevrons-forward-glyph.svg?raw';
+
+const icons = import.meta.glob('../icons/ui/*.svg', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
+
+interface Link { label: string; href: string }
+interface Props {
+  /** Посилання словесного знака й підпис для скрінрідера. */
+  home: { href?: string; label: string };
+  /** Рядок під логотипом. */
+  tagline?: string;
+  /** Групи посилань із заголовками. */
+  groups?: { title: string; links: Link[] }[];
+  /** Рядки контактів: без href — текст (адреса), з href — посилання. icon — назва файла з icons/ui. */
+  contacts?: { text: string; href?: string; icon?: string; ariaLabel?: string }[];
+  /** Кнопки соцмереж: icon — назва файла з icons/ui (instagram, facebook, tiktok, linkedin, telegram, viber, twitter). */
+  social?: { label: string; href: string; icon: string }[];
+  copyright: string;
+  /** Продавець або реквізити поруч із копірайтом. */
+  seller?: string;
+  /** Посилання нижнього рядка: політика, оферта. */
+  links?: Link[];
+  /** Юридична приписка: lead жирнішим, text звичайним. */
+  legal?: { lead?: string; text?: string };
+  class?: string;
+}
+
+const { home, tagline, groups = [], contacts = [], social = [], copyright, seller, links = [], legal, class: cls } = Astro.props;
+const external = (href: string) => (/^https?:\/\//.test(href) ? { target: '_blank', rel: 'noopener' } : {});
+const icon = (name: string) => {
+  const svg = icons[`../icons/ui/${name}.svg`];
+  if (!svg) throw new Error(`Footer: в icons/ui немає «${name}»`);
+  return svg;
+};
+const hasFine = Boolean(legal?.lead || legal?.text) || Astro.slots.has('fine');
+---
+<footer class:list={['gz-footer', cls]}>
+  <div class="gz-container">
+    {groups.length > 0 && (
+      <div class="gz-footer__groups" style={`--gz-footer-cols:${Math.min(groups.length, 4)}`}>
+        {groups.map((group) => (
+          <nav class="gz-footer__group" aria-label={group.title}>
+            <p class="gz-footer__title"><span class="gz-icon" style="--gz-icon-size:12px" aria-hidden="true" set:html={chevrons} />{group.title}</p>
+            <ul>{group.links.map((link) => <li><a href={link.href} {...external(link.href)}>{link.label}</a></li>)}</ul>
+          </nav>
+        ))}
+      </div>
+    )}
+    <div class="gz-footer__mark">
+      {tagline ? (
+        <div class="gz-footer__brand">
+          <a class="gz-footer__wordmark" href={home.href ?? '/'} aria-label={home.label}><span class="gz-logo" role="img" aria-label="GREEBZ" set:html={logo} /></a>
+          <p class="gz-footer__tagline">{tagline}</p>
+        </div>
+      ) : (
+        <a class="gz-footer__wordmark" href={home.href ?? '/'} aria-label={home.label}><span class="gz-logo" role="img" aria-label="GREEBZ" set:html={logo} /></a>
+      )}
+      {(contacts.length > 0 || social.length > 0) && (
+        <address class="gz-footer__address">
+          {contacts.map((line) => (line.href
+            ? <a href={line.href} aria-label={line.ariaLabel} {...external(line.href)}>{line.icon && <span class="gz-icon" style="--gz-icon-size:18px" aria-hidden="true" set:html={icon(line.icon)} />}{line.text}</a>
+            : <span>{line.icon && <span class="gz-icon" style="--gz-icon-size:18px" aria-hidden="true" set:html={icon(line.icon)} />}{line.text}</span>))}
+          {social.length > 0 && (
+            <ul class="gz-footer__social" role="list">
+              {social.map((item) => (
+                <li><a class="gz-social gz-social--on-accent" href={item.href} target="_blank" rel="noopener" aria-label={item.label}><span class="gz-icon" style="--gz-icon-size:24px" aria-hidden="true" set:html={icon(item.icon)} /></a></li>
+              ))}
+            </ul>
+          )}
+        </address>
+      )}
+    </div>
+    <div class="gz-footer__bottom">
+      <p class="gz-footer__copy">{copyright}{seller && <span class="gz-footer__seller">{seller}</span>}</p>
+      {links.length > 0 && <ul class="gz-footer__links" role="list">{links.map((link) => <li><a href={link.href} {...external(link.href)}>{link.label}</a></li>)}</ul>}
+      {hasFine && (
+        <div class="gz-footer__fine">
+          {(legal?.lead || legal?.text) && <p class="gz-footer__legal">{legal.lead && <b>{legal.lead}</b>}{legal.lead && legal.text && ' '}{legal.text}</p>}
+          <slot name="fine" />
+        </div>
+      )}
+    </div>
+  </div>
+</footer>
